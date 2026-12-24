@@ -12,21 +12,31 @@ import java.net.URLEncoder
 /**
  * Read-only tracking endpoints:
  *
- *   GET /api/tracking/driver-id?phone=:string        -> DriverIdResponse
+ *   GET /api/tracking/driver-id?phone=&manager_phone= -> DriverIdResponse (driver id + driver pass)
  *   GET /api/tracking/driver-routes/:driverId        -> RoutePlanOut[]
  *   GET /api/tracking/driver-territories/:driverId   -> TerritoryCustomersOut[]
  */
+data class DriverSignIn(val driverId: String, val driverPass: String)
+
 class RoutesRepository {
 
-    /** Resolve the server-side driver UUID from the phone number entered at login. */
-    suspend fun resolveDriverId(phone: String): Result<String> = withContext(Dispatchers.IO) {
-        val query = URLEncoder.encode(phone, "UTF-8")
-        getJson("/api/tracking/driver-id?phone=$query").mapCatching { body ->
-            val driverId = JSONObject(body).optString("driver_id", "")
-            if (driverId.isBlank()) throw Exception("Driver id missing in response")
-            driverId
+    /**
+     * Sign in: the driver's phone finds the driver and the manager's phone must be
+     * the phone on the manager's S-Locator account. Returns the driver id and pass.
+     */
+    suspend fun signIn(phone: String, managerPhone: String): Result<DriverSignIn> =
+        withContext(Dispatchers.IO) {
+            val phoneQuery = URLEncoder.encode(phone, "UTF-8")
+            val managerPhoneQuery = URLEncoder.encode(managerPhone, "UTF-8")
+            getJson("/api/tracking/driver-id?phone=$phoneQuery&manager_phone=$managerPhoneQuery")
+                .mapCatching { body ->
+                    val json = JSONObject(body)
+                    DriverSignIn(
+                        driverId = json.getString("driver_id"),
+                        driverPass = json.getString("driver_pass")
+                    )
+                }
         }
-    }
 
     /** Fetch and flatten every route plan belonging to [driverId]. */
     suspend fun fetchSchedule(driverId: String): Result<DriverSchedule> =
@@ -292,6 +302,7 @@ class RoutesRepository {
             conn.readTimeout = 10_000
             conn.requestMethod = "GET"
             conn.setRequestProperty("Accept", "application/json")
+            DriverPass.value?.let { conn.setRequestProperty(DriverPass.HEADER, it) }
 
             val code = conn.responseCode
             if (code in 200..299) {

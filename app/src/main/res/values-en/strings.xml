@@ -11,8 +11,10 @@
     <string name="login_phone_label">Driver Phone</string>
     <string name="login_phone_hint">Enter Driver\'s Phone</string>
     <string name="login_button">Continue</string>
-    <string name="login_error_empty">Please enter your phone number</string>
-    <string name="login_error_not_found">No driver found for this number. Check the number and try again.</string>
+    <string name="login_manager_phone_label">Manager Phone</string>
+    <string name="login_manager_phone_hint">Your manager\'s phone</string>
+    <string name="login_error_empty">Enter your phone and your manager\'s phone</string>
+    <string name="login_error_not_found">Wrong phone numbers. Check them and try again.</string>
     <string name="login_loading">Loading your routes…</string>
     <string name="login_offline_hint">No internet? Cached routes will still load.</string>
 

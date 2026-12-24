@@ -27,6 +27,7 @@ class LoginViewModel(
     private val _uiState = MutableStateFlow(
         LoginUiState(
             initialPhone = prefs.driverPhone.orEmpty(),
+            initialManagerPhone = prefs.managerPhone.orEmpty(),
             languageToggleLabel = "" // Will be updated by Route
         )
     )
@@ -38,7 +39,9 @@ class LoginViewModel(
     fun handleAction(action: LoginAction) {
         when (action) {
             is LoginAction.Submit -> {
-                if (action.phone.isNotBlank()) submit(action.phone)
+                if (action.phone.isNotBlank() && action.managerPhone.isNotBlank()) {
+                    submit(action.phone, action.managerPhone)
+                }
             }
             LoginAction.ToggleLanguage -> {
                 viewModelScope.launch {
@@ -49,15 +52,17 @@ class LoginViewModel(
         }
     }
 
-    private fun submit(phone: String) {
+    private fun submit(phone: String, managerPhone: String) {
         if (_uiState.value.isLoading) return
         _uiState.update { it.copy(isLoading = true, errorText = null) }
         viewModelScope.launch {
-            repo.resolveDriverId(phone)
-                .onSuccess { driverId ->
+            repo.signIn(phone, managerPhone)
+                .onSuccess { signIn ->
                     prefs.driverPhone = phone
-                    prefs.driverId = driverId
-                    _events.send(LoginEvent.Success(driverId))
+                    prefs.managerPhone = managerPhone
+                    prefs.driverId = signIn.driverId
+                    prefs.driverPass = signIn.driverPass
+                    _events.send(LoginEvent.Success(signIn.driverId))
                 }
                 .onFailure { e ->
                     val errorType = if (e.message?.contains("HTTP Error: 404") == true) "not_found" else "network"
