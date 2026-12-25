@@ -3,6 +3,7 @@ package com.slocator.fleetdriver
 import android.app.Application
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
+import com.slocator.fleetdriver.data.DriverPass
 import com.slocator.fleetdriver.data.PreferencesStore
 import com.slocator.fleetdriver.di.appModule
 import org.koin.android.ext.android.inject
@@ -20,6 +21,9 @@ class SLocatorApp : Application() {
             androidContext(this@SLocatorApp)
             modules(appModule)
         }
+
+        // The HTTP helpers read the driver pass from here.
+        DriverPass.value = prefs.driverPass
 
         // 1. If first run (no pref), set default to Arabic "ar"
         if (prefs.languageOverride == null) {

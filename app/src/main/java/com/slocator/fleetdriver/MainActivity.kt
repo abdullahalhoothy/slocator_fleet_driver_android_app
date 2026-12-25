@@ -133,7 +133,10 @@ private fun AppRoot(
     onOpenMaps: (String) -> Unit
 ) {
     val nav = rememberNavController()
-    val startDest = remember { if (app.prefs.driverId != null) "routes" else "login" }
+    // A driver saved by an older app version has no pass: sign in again.
+    val startDest = remember {
+        if (app.prefs.driverId != null && app.prefs.driverPass != null) "routes" else "login"
+    }
 
     NavHost(
         navController = nav,

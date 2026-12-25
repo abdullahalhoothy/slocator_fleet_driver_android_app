@@ -27,6 +27,8 @@ sealed class RoutesEvent {
     object ToggleLanguage : RoutesEvent()
     object StartTrackingService : RoutesEvent()
     object StopTrackingService : RoutesEvent()
+    /** The server refused the driver pass (expired): go back to sign-in. */
+    object SignedOut : RoutesEvent()
 }
 
 class RoutesViewModel(
@@ -98,8 +100,13 @@ class RoutesViewModel(
 
                     updateUiWithDay(day)
                 }
-                .onFailure {
-                    _uiState.update { it.copy(isRefreshing = false, errorBanner = "network") }
+                .onFailure { e ->
+                    if (e.message?.contains("HTTP Error: 401") == true) {
+                        logout()
+                        _events.send(RoutesEvent.SignedOut)
+                    } else {
+                        _uiState.update { it.copy(isRefreshing = false, errorBanner = "network") }
+                    }
                 }
         }
     }
@@ -196,6 +203,7 @@ class RoutesViewModel(
     private fun logout() {
         prefs.driverId = null
         prefs.driverPhone = null
+        prefs.driverPass = null
         prefs.sessionId = null
     }
 

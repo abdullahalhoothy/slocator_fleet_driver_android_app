@@ -11,8 +11,10 @@
     <string name="login_phone_label">رقم الجوال</string>
     <string name="login_phone_hint">أدخل رقم جوالك</string>
     <string name="login_button">متابعة</string>
-    <string name="login_error_empty">الرجاء إدخال رقم الجوال</string>
-    <string name="login_error_not_found">لا يوجد سائق بهذا الرقم. تحقق من الرقم وحاول مرة أخرى.</string>
+    <string name="login_manager_phone_label">جوال المدير</string>
+    <string name="login_manager_phone_hint">رقم جوال مديرك</string>
+    <string name="login_error_empty">أدخل رقم جوالك وجوال مديرك</string>
+    <string name="login_error_not_found">الرقمان غير صحيحين. تحقق وحاول مرة أخرى.</string>
     <string name="login_loading">جاري تحميل المسارات…</string>
     <string name="login_offline_hint">لا يوجد اتصال؟ ستُفتح المسارات المحفوظة.</string>
 

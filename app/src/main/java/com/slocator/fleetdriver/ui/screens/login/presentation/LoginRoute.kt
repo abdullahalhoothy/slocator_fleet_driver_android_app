@@ -34,13 +34,16 @@ fun LoginRoute(
 
     LoginScreen(
         initialPhone = state.initialPhone,
+        initialManagerPhone = state.initialManagerPhone,
         isLoading = state.isLoading,
         errorText = when (state.errorText) {
             "network" -> networkMsg
             "not_found" -> notFoundMsg
             else -> state.errorText
         },
-        onSubmit = { phone -> viewModel.handleAction(LoginAction.Submit(phone)) },
+        onSubmit = { phone, managerPhone ->
+            viewModel.handleAction(LoginAction.Submit(phone, managerPhone))
+        },
         onToggleLanguage = { viewModel.handleAction(LoginAction.ToggleLanguage) },
         languageToggleLabel = langToggleLabel
     )

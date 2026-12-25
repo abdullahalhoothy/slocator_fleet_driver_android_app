@@ -140,6 +140,7 @@ object RouteTrackingApi {
             conn.requestMethod = "POST"
             conn.setRequestProperty("Content-Type", "application/json")
             conn.setRequestProperty("Accept", "application/json")
+            DriverPass.value?.let { conn.setRequestProperty(DriverPass.HEADER, it) }
             conn.doOutput = true
 
             conn.outputStream.use { os ->

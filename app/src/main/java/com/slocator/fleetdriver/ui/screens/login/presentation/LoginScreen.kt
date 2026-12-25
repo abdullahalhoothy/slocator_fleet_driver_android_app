@@ -57,15 +57,17 @@ import com.slocator.fleetdriver.ui.theme.TextSecondary
 @Composable
 fun LoginScreen(
     initialPhone: String = "",
+    initialManagerPhone: String = "",
     isLoading: Boolean = false,
     errorText: String? = null,
-    onSubmit: (String) -> Unit,
+    onSubmit: (String, String) -> Unit,
     onToggleLanguage: () -> Unit,
     languageToggleLabel: String
 ) {
     val focus = LocalFocusManager.current
     val scrollState = rememberScrollState()
     var phone by remember { mutableStateOf(initialPhone) }
+    var managerPhone by remember { mutableStateOf(initialManagerPhone) }
     val emptyError = stringResource(R.string.login_error_empty)
     var localErr by remember { mutableStateOf<String?>(null) }
     val visibleError = errorText ?: localErr
@@ -139,9 +141,40 @@ fun LoginScreen(
                 ),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Phone,
-                    imeAction = ImeAction.Go
+                    imeAction = ImeAction.Next
                 ),
                 modifier = Modifier .padding(bottom = 5.dp)
+                    .heightIn(min = 60.dp).widthIn(max=400.dp).fillMaxWidth(),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = ObsidianCard,
+                    unfocusedContainerColor = ObsidianCard,
+                    focusedBorderColor = BrandPurpleLight,
+                    unfocusedBorderColor = ObsidianOutline,
+                    cursorColor = BrandEmerald,
+                    focusedLabelColor = BrandPurpleLight,
+                    unfocusedLabelColor = TextSecondary
+                )
+            )
+
+            // The manager's phone: the phone on the manager's S-Locator account.
+            OutlinedTextField(
+                value = managerPhone,
+                onValueChange = {
+                    managerPhone = it
+                    if (localErr != null) localErr = null
+                },
+                singleLine = true,
+                label = { Text(stringResource(R.string.login_manager_phone_label)) },
+                placeholder = { Text(stringResource(R.string.login_manager_phone_hint)) },
+                textStyle = TextStyle(
+                    fontSize = MaterialTheme.typography.titleLarge.fontSize,
+                    fontWeight = FontWeight.SemiBold
+                ),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Phone,
+                    imeAction = ImeAction.Go
+                ),
+                modifier = Modifier.padding(top = 12.dp, bottom = 5.dp)
                     .heightIn(min = 60.dp).widthIn(max=400.dp).fillMaxWidth(),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = ObsidianCard,
@@ -170,8 +203,9 @@ fun LoginScreen(
             Button(
                 onClick = {
                     val p = phone.trim()
-                    if (p.isEmpty()) localErr = emptyError
-                    else { focus.clearFocus(); onSubmit(p) }
+                    val m = managerPhone.trim()
+                    if (p.isEmpty() || m.isEmpty()) localErr = emptyError
+                    else { focus.clearFocus(); onSubmit(p, m) }
                 },
                 enabled = !isLoading,
                 modifier = Modifier

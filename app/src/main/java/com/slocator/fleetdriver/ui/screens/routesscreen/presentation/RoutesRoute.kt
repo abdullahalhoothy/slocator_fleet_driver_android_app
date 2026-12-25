@@ -96,6 +96,7 @@ fun RoutesRoute(
         viewModel.events.collect { event ->
             when (event) {
                 RoutesEvent.ToggleLanguage -> onToggleLanguage()
+                RoutesEvent.SignedOut -> onLogout()
                 RoutesEvent.StartTrackingService -> {
                     // Permission + GPS already confirmed before the API call,
                     // so start the service directly. The service reads the driver
