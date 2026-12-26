@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- The route file is hosted on a plain-HTTP origin. We restrict cleartext to that
-         specific host so the rest of the app stays HTTPS-only. -->
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">37.27.195.216</domain>
-    </domain-config>
+    <!-- Release builds talk to production over HTTPS only. Debug builds use the dev
+         server over plain HTTP: src/debug/res/xml/network_security_config.xml. -->
     <base-config cleartextTrafficPermitted="false">
         <trust-anchors>
             <certificates src="system" />
