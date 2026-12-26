@@ -1,5 +1,8 @@
 package com.slocator.fleetdriver.data
 
+import com.slocator.fleetdriver.BuildConfig
+
+/** The territory service: production (HTTPS) in release builds, the dev server in debug builds. */
 object BaseUrl {
-    const val URL = "http://37.27.195.216:7080"
+    val URL: String = BuildConfig.TERRITORY_BASE_URL
 }

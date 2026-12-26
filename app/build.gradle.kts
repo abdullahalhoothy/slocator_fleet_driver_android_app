@@ -1,6 +1,24 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+}
+
+// Release signing. local.properties names the signing file, kept outside the repo:
+//   driverAppSigningFile=C:/Users/<you>/.secrets/driver_app_signing.properties
+// That file holds storeFile, storePassword, keyAlias and keyPassword (see
+// driver_app_signing.properties.example). Debug builds need none of it; a release
+// build without it stops at signing.
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.inputStream().use { localProperties.load(it) }
+}
+val driverAppSigningFilePath: String? = localProperties.getProperty("driverAppSigningFile")
+val driverAppSigningProperties = Properties()
+if (driverAppSigningFilePath != null) {
+    file(driverAppSigningFilePath).inputStream().use { driverAppSigningProperties.load(it) }
 }
 
 android {
@@ -11,8 +29,8 @@ android {
         applicationId = "com.slocator.fleetdriver"
         minSdk = 24
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnit4"
         vectorDrawables { useSupportLibrary = true }
@@ -23,16 +41,32 @@ android {
         localeFilters += listOf("en", "ar")
     }
 
+    signingConfigs {
+        create("release") {
+            if (driverAppSigningFilePath != null) {
+                storeFile = file(driverAppSigningProperties.getProperty("storeFile"))
+                storePassword = driverAppSigningProperties.getProperty("storePassword")
+                keyAlias = driverAppSigningProperties.getProperty("keyAlias")
+                keyPassword = driverAppSigningProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
+    // Where the app finds the territory service (BaseUrl.URL): drivers' release builds
+    // use production over HTTPS (nginx /driver-api/ on app.s-locator.com), debug builds
+    // the dev server.
     buildTypes {
         release {
+            buildConfigField("String", "TERRITORY_BASE_URL", "\"https://app.s-locator.com/driver-api\"")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
         }
         debug {
+            buildConfigField("String", "TERRITORY_BASE_URL", "\"http://37.27.195.216:7080\"")
             applicationIdSuffix = ".debug"
             isDebuggable = true
         }
@@ -43,7 +77,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
 
     packaging {
         resources.excludes += setOf(

@@ -1,0 +1,8 @@
+# Release signing for the driver app. Keep the real file and the keystore outside the repo
+# (for example in C:/Users/<you>/.secrets/) and point local.properties at it:
+#   driverAppSigningFile=C:/Users/<you>/.secrets/driver_app_signing.properties
+# Every release must be signed with the same keystore, or phones refuse the update.
+storeFile=C:/Users/<you>/.secrets/driver_app_release.jks
+storePassword=<keystore password>
+keyAlias=driver-app
+keyPassword=<key password>
